@@ -1,4 +1,4 @@
-// 關卡驗證測試範本：每個新關卡都複製這份改 import 即可。
+﻿// 關卡驗證測試範本：每個新關卡都複製這份改 import 即可。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { World } from '../js/game/world.js';
@@ -36,6 +36,13 @@ test(`${LEVEL.id}：鎖鏈無死鎖（每把鑰匙都在拿得到的地方）`, 
   // 每個上鎖門的鑰匙，必須放在「不用過這道門」就可達的區域
   for (const d of LEVEL.doors) {
     if (!d.lock || d.lock === 'chapterExit') continue;
+    if (d.lock === 'bossdead') {
+      // Boss 擊破授予：來源＝Boss 敵人本體，須在可達區
+      const boss = LEVEL.entities.enemies.find((e) => e.id === LEVEL.boss);
+      assert.ok(boss, 'boss 欄位對應的敵人不存在');
+      assert.ok(fromSpawn.has(w.roomAt(boss.x, boss.z)), 'Boss 不在可達區（死鎖！）');
+      continue;
+    }
     const key =
       LEVEL.entities.pickups.find((p) => p.item === d.lock) ||
       (LEVEL.documents || []).find((doc) => doc.grantsKey === d.lock);
